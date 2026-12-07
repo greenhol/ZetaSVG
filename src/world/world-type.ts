@@ -11,6 +11,7 @@ export type WorldId =
     | 'POLYCHORON'
     | 'HOPF_FIBRATION'
     | 'RIEMANN_ZETA'
+    | 'RIEMANN_ZETA_HELIX'
     | 'BOUNCING_PARTICLES'
     | 'DOUBLE_PENDULUM_2D'
     | 'DOUBLE_PENDULUM_3D'
@@ -63,7 +64,8 @@ export const REALMS: Realm[] = [
             { id: 'POLYCHORON', name: 'Polychora', description: '3D projection of different Polychoras.' },
             { id: 'HOPF_FIBRATION', name: 'Hopf Fireation', description: '3D projection of the Hopf Fireation.' },
             { id: 'LISSAJOUS', name: 'Lissajous', description: 'Lissajous 3D Curves' },
-            { id: 'RIEMANN_ZETA', name: 'Riemann Zeta Function', description: 'Riemann Zeta Function' }
+            { id: 'RIEMANN_ZETA', name: 'Riemann Zeta Function', description: 'Riemann Zeta Function' },
+            { id: 'RIEMANN_ZETA_HELIX', name: 'Riemann Zeta Helix', description: 'Riemann Zeta Helix' },
         ],
     },
     {
@@ -106,6 +108,7 @@ export const WORLD_LOADERS: Record<WorldId, () => Promise<World>> = {
     BELL_CURVE: () => import(/* webpackChunkName: "BellCurve" */ './bell-curve/bell-curve').then(m => new m.BellCurve()),
     LISSAJOUS: () => import(/* webpackChunkName: "Lissajous" */ './lissajous/lissajous').then(m => new m.Lissajous()),
     RIEMANN_ZETA: () => import(/* webpackChunkName: "RiemannZeta" */ './riemann-zeta/riemann-zeta').then(m => new m.RiemannZeta()),
+    RIEMANN_ZETA_HELIX: () => import(/* webpackChunkName: "RiemannZeta" */ './riemann-zeta/riemann-zeta-helix').then(m => new m.RiemannZetaHelix()),
     RANDOM_POINTS: () => import(/* webpackChunkName: "RandomPoints" */ './random-points/random-points').then(m => new m.RandomPoints()),
     POLYCHORON: () => import(/* webpackChunkName: "Polychoron" */ './polychoron/polychoron').then(m => new m.Polychoron()),
     HOPF_FIBRATION: () => import(/* webpackChunkName: "HopfFibration" */ './hopf-fibration/hopf-fibration').then(m => new m.HopfFibration()),

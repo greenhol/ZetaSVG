@@ -68,3 +68,46 @@ export const zeta = (s: Complex, terms: number = 100): Complex => {
 
 /** |zeta(s)| */
 export const zetaAbs = (s: Complex, terms: number = 100): number => abs(zeta(s, terms));
+
+// ---------------------------------------------------------------------------------------------
+// Hardy Z-function (real-valued on the critical line Re(s) = 1/2); its sign changes mark the zeros
+// ---------------------------------------------------------------------------------------------
+
+/** Smallest t for which the asymptotic series of theta is accurate enough. */
+export const HARDY_MIN_T = 10;
+
+// Number of interval halvings when refining a zero (interval of 0.05 -> about 1e-13)
+const ZERO_BISECTIONS = 40;
+
+// Riemann–Siegel theta via its asymptotic series; accurate for t >~ 10
+export const theta = (t: number): number =>
+    t / 2 * Math.log(t / (2 * Math.PI))
+    - t / 2 - Math.PI / 8
+    + 1 / (48 * t) + 7 / (5760 * t ** 3)
+    + 31 / (80640 * t ** 5);
+
+/** Hardy Z from an already calculated zeta(1/2 + it): Re(e^{i*theta} * zeta), the imaginary part is ~0. */
+export const hardyZFromZeta = (t: number, z: Complex): number =>
+    Math.cos(theta(t)) * z.re - Math.sin(theta(t)) * z.im;
+
+/** Hardy Z-function, real-valued on the critical line. */
+export const hardyZ = (t: number, terms: number = 100): number =>
+    hardyZFromZeta(t, zeta({ re: 0.5, im: t }, terms));
+
+/** Refines the zero of Hardy Z in [from, to] by bisection. Expects a sign change in the interval. */
+export const findZero = (from: number, to: number, terms: number = 100): number => {
+    let lo = from;
+    let hi = to;
+    let zLo = hardyZ(lo, terms);
+    for (let i = 0; i < ZERO_BISECTIONS; i++) {
+        const mid = (lo + hi) / 2;
+        const zMid = hardyZ(mid, terms);
+        if (zLo * zMid <= 0) {
+            hi = mid;
+        } else {
+            lo = mid;
+            zLo = zMid;
+        }
+    }
+    return (lo + hi) / 2;
+};
