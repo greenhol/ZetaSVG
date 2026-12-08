@@ -1,6 +1,6 @@
 {
   "name": "zeta-svg",
-  "version": "0.0.75",
+  "version": "0.0.76",
   "description": "ZetaSVG",
   "main": "../index.js",
   "scripts": {

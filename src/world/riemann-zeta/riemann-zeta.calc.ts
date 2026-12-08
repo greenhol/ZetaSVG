@@ -76,8 +76,21 @@ export const zetaAbs = (s: Complex, terms: number = 100): number => abs(zeta(s, 
 /** Smallest t for which the asymptotic series of theta is accurate enough. */
 export const HARDY_MIN_T = 10;
 
-// Number of interval halvings when refining a zero (interval of 0.05 -> about 1e-13)
-const ZERO_BISECTIONS = 40;
+// Refinement steps for a zero inside one sample interval (Illinois regula falsi, converges within a few steps
+// because Hardy Z is nearly linear across a small interval)
+const ZERO_REFINEMENTS = 6;
+
+// Terms of the Hasse series needed for zeta(1/2 + it): grows about linearly with t (measured, with some margin)
+const TERMS_PER_T = 1.2;
+const TERMS_OFFSET = 50;
+// Binomial coefficients and 2^(n+1) overflow a double at about 1030 terms
+export const MAX_TERMS = 1000;
+/** Largest t for which zeta(1/2 + it) can still be calculated accurately. */
+export const MAX_T = (MAX_TERMS - TERMS_OFFSET) / TERMS_PER_T;
+
+/** Number of series terms to use for zeta(1/2 + it). */
+export const termsForT = (t: number): number =>
+    Math.min(MAX_TERMS, Math.ceil(TERMS_PER_T * Math.abs(t) + TERMS_OFFSET));
 
 // Riemann–Siegel theta via its asymptotic series; accurate for t >~ 10
 export const theta = (t: number): number =>
@@ -94,20 +107,34 @@ export const hardyZFromZeta = (t: number, z: Complex): number =>
 export const hardyZ = (t: number, terms: number = 100): number =>
     hardyZFromZeta(t, zeta({ re: 0.5, im: t }, terms));
 
-/** Refines the zero of Hardy Z in [from, to] by bisection. Expects a sign change in the interval. */
-export const findZero = (from: number, to: number, terms: number = 100): number => {
-    let lo = from;
-    let hi = to;
-    let zLo = hardyZ(lo, terms);
-    for (let i = 0; i < ZERO_BISECTIONS; i++) {
-        const mid = (lo + hi) / 2;
-        const zMid = hardyZ(mid, terms);
-        if (zLo * zMid <= 0) {
-            hi = mid;
+/**
+ * Refines the zero of Hardy Z between `from` and `to`, where zFrom and zTo are Hardy Z at these points
+ * and have opposite signs.
+ */
+export const findZero = (from: number, to: number, zFrom: number, zTo: number, terms: number): number => {
+    let a = from;
+    let b = to;
+    let fa = zFrom;
+    let fb = zTo;
+    let side = 0;
+    let c = (a + b) / 2;
+
+    for (let i = 0; i < ZERO_REFINEMENTS; i++) {
+        c = (a * fb - b * fa) / (fb - fa);
+        const fc = hardyZ(c, terms);
+        if (fc * fb > 0) {
+            b = c;
+            fb = fc;
+            if (side === -1) fa /= 2;
+            side = -1;
+        } else if (fa * fc > 0) {
+            a = c;
+            fa = fc;
+            if (side === 1) fb /= 2;
+            side = 1;
         } else {
-            lo = mid;
-            zLo = zMid;
+            return c;
         }
     }
-    return (lo + hi) / 2;
+    return c;
 };
